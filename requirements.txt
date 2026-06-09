@@ -1,0 +1,35 @@
+# Senga / Bézigami — Phase 1 (Mode A) dependencies
+#
+# Install order matters. See README "Setup" before running pip.
+#
+# 1. PyTorch — install FIRST, matched to your CUDA. GTX 1650 = CUDA 11.8/12.x, 4GB VRAM.
+#    Pick ONE from https://pytorch.org/get-started/locally/ , e.g.:
+#    pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
+torch>=2.0
+torchvision
+
+# 2. diffvg — differentiable vector renderer (the core). NOT on PyPI.
+#    Build from source AFTER torch is installed:
+#       git clone --recursive https://github.com/BachiLi/diffvg
+#       cd diffvg && python setup.py install
+#    Needs: cmake, a C++ compiler, (optional) CUDA toolkit. See README.
+#    diffvg  <-- installed via setup.py, not pip
+
+# 3. Image / array utils
+numpy
+Pillow
+opencv-python-headless
+scikit-image
+
+# 4. SVG handling + replay rendering
+svgwrite
+cairosvg
+imageio
+imageio-ffmpeg   # for mp4 replay export
+
+# 5. Line extraction (Mode A target). Anime2Sketch / AniLines are cloned, not pip'd.
+#    Their own deps are light (torch + Pillow, already above). See senga/lineart/.
+
+# 6. Progress / config
+tqdm
+pyyaml

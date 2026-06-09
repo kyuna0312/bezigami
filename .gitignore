@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+
+# Virtual env
+.venv/
+venv/
+env/
+
+# Model weights / checkpoints (download separately — see README)
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+weights/
+checkpoints/
+
+# Outputs
+outputs/
+*.mp4
+*.gif
+*.svg.tmp
+
+# Data
+data/
+!data/.gitkeep
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Env / secrets
+.env
+*.local
+
+# OS / editor
+.DS_Store
+*.swp
+.idea/
+.vscode/
