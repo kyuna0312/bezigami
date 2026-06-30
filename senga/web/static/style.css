@@ -1,0 +1,12 @@
+* { box-sizing: border-box; font-family: system-ui, sans-serif; }
+body { margin: 0; background: #f4f4f5; color: #18181b; }
+header { padding: 10px 16px; background: #18181b; color: #fafafa; }
+main { display: flex; flex-direction: column; gap: 12px; padding: 16px; align-items: center; }
+#controls, #tools { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; }
+label { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; }
+input[type=number] { width: 70px; }
+#stage { background: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.15); }
+canvas { display: block; touch-action: none; cursor: crosshair; }
+button { padding: 6px 12px; border: 1px solid #d4d4d8; background: #fff; border-radius: 6px; cursor: pointer; }
+button:hover { background: #f4f4f5; }
+#status { font-size: 13px; color: #52525b; }
