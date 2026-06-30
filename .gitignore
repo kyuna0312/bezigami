@@ -41,3 +41,6 @@ data/
 *.swp
 .idea/
 .vscode/
+
+# diffvg is built from source via scripts/build_diffvg.sh (third-party, not vendored)
+diffvg/

@@ -111,7 +111,10 @@ def initialize_strokes(
         pts = np.stack([cx, cy], axis=-1) + offsets
         pts_t = torch.tensor(pts, dtype=torch.float32, device=device).requires_grad_(True)
 
-        num_ctrl = torch.tensor([cfg.control_points - 1], dtype=torch.int32)
+        # diffvg per-segment control-point count: 0=line, 1=quad, 2=cubic.
+        # A single open Bézier segment of `control_points` points has
+        # (control_points - 2) interior control points (the other 2 are anchors).
+        num_ctrl = torch.tensor([cfg.control_points - 2], dtype=torch.int32)
         path = pydiffvg.Path(
             num_control_points=num_ctrl,
             points=pts_t,

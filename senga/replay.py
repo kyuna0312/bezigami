@@ -77,7 +77,7 @@ def _render_subset(strokeset: StrokeSet, indices: list[int], canvas_size: int) -
     img = pydiffvg.RenderFunction.apply(canvas_size, canvas_size, 2, 2, 0, None, *scene)
     rgb, alpha = img[..., :3], img[..., 3:4]
     comp = rgb * alpha + torch.ones_like(rgb) * (1 - alpha)
-    return (comp.clamp(0, 1).cpu().numpy() * 255).astype(np.uint8)
+    return (comp.clamp(0, 1).detach().cpu().numpy() * 255).astype(np.uint8)
 
 
 def render_replay(strokeset: StrokeSet, out_path: str | Path, cfg: ReplayConfig) -> Path:

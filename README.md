@@ -54,15 +54,21 @@ pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
 # 2. The rest
 pip install -r requirements.txt
 
-# 3. diffvg — NOT on PyPI, build from source AFTER torch:
-#    needs cmake + a C++ compiler (+ CUDA toolkit for GPU mode)
-git clone --recursive https://github.com/BachiLi/diffvg
-cd diffvg && python setup.py install && cd ..
+# 3. diffvg — NOT on PyPI, build from source AFTER torch.
+#    Use the helper script: it clones diffvg and applies the patches needed for
+#    modern CMake (>=3.27) and Python 3.11+ (the upstream 2020 build fails there).
+./scripts/build_diffvg.sh              # CPU build
+# DIFFVG_CUDA=1 ./scripts/build_diffvg.sh   # GPU build (needs CUDA toolkit)
 ```
 
-> diffvg can be a tricky build (CMake + pybind11 + optionally CUDA). If the GPU
-> build fights you, it also runs **CPU-only** (slower) — the code falls back
-> automatically when CUDA isn't available.
+> The script applies three fixes upstream diffvg needs today (verified on
+> CMake 3.28 + Python 3.12): a CMake-policy-minimum flag, dropping the removed
+> `find_package(PythonLibs)`, and bumping the vendored pybind11 (2.6.0 → 2.13.6,
+> since 2.6 breaks on Python 3.11+). It also installs `pydiffvg`'s runtime deps
+> (`cssutils`, `svgpathtools`, `matplotlib`).
+>
+> diffvg runs **CPU-only** (slower) when CUDA isn't available — the pipeline
+> falls back automatically. The cloned `diffvg/` tree is git-ignored.
 
 ### Line-art weights (optional, better quality)
 The extractor ships with a **no-weights cv2 fallback** so the pipeline runs
