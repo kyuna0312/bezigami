@@ -74,3 +74,30 @@ def test_error_is_emitted(monkeypatch):
                               "backend": "fallback", "anilines_mode": "basic"})
     msgs = _drain(job)
     assert any(m["type"] == "error" and "boom" in m["message"] for m in msgs)
+
+
+def test_start_text_emits_generating_then_strokes(monkeypatch):
+    import numpy as np
+    monkeypatch.setattr(jobs_mod, "generate",
+                        lambda *a, **k: np.ones((32, 32, 3), dtype="float32"))
+    monkeypatch.setattr(jobs_mod, "extract_lineart",
+                        lambda *a, **k: np.ones((32, 32), dtype="float32"))
+
+    def fake_optimize(target, scfg, ocfg, on_step=None):
+        if on_step:
+            on_step(0, 0.1)
+        return _FakeStrokeSet()
+
+    monkeypatch.setattr(jobs_mod, "optimize_strokes", fake_optimize)
+
+    mgr = JobManager()
+    job = mgr.start_text("a girl", {"strokes": 1, "iters": 1, "canvas": 32,
+                                    "backend": "fallback", "anilines_mode": "basic",
+                                    "t2i_backend": "fallback", "seed": 0})
+    msgs = _drain(job)
+    types = [m["type"] for m in msgs]
+    assert types[0] == "status" and msgs[0]["stage"] == "generating"
+    assert "progress" in types
+    final = [m for m in msgs if m["type"] == "strokes"]
+    assert len(final) == 1 and final[0]["canvas"] == 64  # _FakeStrokeSet.canvas_size
+    assert job.done is True
