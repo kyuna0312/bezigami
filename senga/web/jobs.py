@@ -1,0 +1,83 @@
+"""Background runner for Mode A optimization, with a single-job manager.
+
+One job at a time (single-user v1). A Job exposes a thread-safe queue of message
+dicts ending in a None sentinel; the WebSocket endpoint forwards them to the
+browser.
+"""
+
+from __future__ import annotations
+
+import queue
+import threading
+import uuid
+from dataclasses import dataclass, field
+
+import torch
+
+from ..config import DEFAULT
+from ..lineart import extract_lineart
+from ..core import optimize_strokes
+from ..strokeset_io import strokeset_to_json
+
+
+class BusyError(RuntimeError):
+    """Raised when a job is already running."""
+
+
+@dataclass
+class Job:
+    id: str
+    queue: "queue.Queue" = field(default_factory=queue.Queue)
+    done: bool = False
+
+
+def _device() -> str:
+    return "cuda" if torch.cuda.is_available() else "cpu"
+
+
+def _run(job: Job, image_path: str, params: dict) -> None:
+    try:
+        target = extract_lineart(
+            image_path, size=params["canvas"], backend=params["backend"],
+            device=_device(), anilines_mode=params["anilines_mode"],
+        )
+        scfg = DEFAULT.strokes
+        scfg.num_strokes = params["strokes"]
+        ocfg = DEFAULT.optim
+        ocfg.iterations = params["iters"]
+        ocfg.canvas_size = params["canvas"]
+        ocfg.device = _device()
+
+        def on_step(step: int, loss: float) -> None:
+            job.queue.put({"type": "progress", "step": step, "loss": float(loss)})
+
+        strokeset = optimize_strokes(target, scfg, ocfg, on_step=on_step)
+        job.queue.put({"type": "strokes", **strokeset_to_json(strokeset)})
+    except Exception as e:  # surface to the client, never crash the server
+        job.queue.put({"type": "error", "message": str(e)})
+    finally:
+        job.done = True
+        job.queue.put(None)  # sentinel
+
+
+class JobManager:
+    def __init__(self) -> None:
+        self._lock = threading.Lock()
+        self._jobs: dict[str, Job] = {}
+        self._current: Job | None = None
+
+    def is_busy(self) -> bool:
+        return self._current is not None and not self._current.done
+
+    def start(self, image_path: str, params: dict) -> Job:
+        with self._lock:
+            if self.is_busy():
+                raise BusyError("a job is already running")
+            job = Job(id=uuid.uuid4().hex)
+            self._jobs[job.id] = job
+            self._current = job
+        threading.Thread(target=_run, args=(job, image_path, params), daemon=True).start()
+        return job
+
+    def get(self, job_id: str) -> Job | None:
+        return self._jobs.get(job_id)
