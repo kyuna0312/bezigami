@@ -13,6 +13,13 @@
   <main>
     <section id="controls">
       <label>Image <input type="file" id="image" accept="image/*"></label>
+      <label>Prompt <input type="text" id="prompt" placeholder="a girl, anime line art"></label>
+      <label>Gen
+        <select id="t2i-backend">
+          <option value="fallback">fallback</option>
+          <option value="diffusers">diffusers</option>
+        </select>
+      </label>
       <label>Strokes <input type="number" id="strokes" value="200" min="10" max="3000"></label>
       <label>Iters <input type="number" id="iters" value="200" min="10" max="3000"></label>
       <label>Canvas <input type="number" id="canvas-size" value="512" min="128" max="1024" step="64"></label>
@@ -24,6 +31,7 @@
         </select>
       </label>
       <button id="draw">Draw</button>
+      <button id="generate">Generate</button>
       <span id="status">idle</span>
     </section>
 

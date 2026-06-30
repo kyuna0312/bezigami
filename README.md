@@ -112,7 +112,9 @@ surface and export SVG/PNG.
 python run_web.py            # http://127.0.0.1:8000
 ```
 
-Pick an image, choose a backend (`fallback` needs no weights), click **Draw**,
+Pick an image (Mode A) **or type a prompt and click Generate** (Mode B —
+`fallback` Gen needs no download; `diffusers` Gen needs a GPU, see
+`notebooks/03_mode_b.ipynb`). Choose a line backend (`fallback` needs no weights), click **Draw**,
 watch the strokes replay, then add your own. AI strokes and human strokes share
 one representation (`senga/strokeset_io.py`). Design + plan live under
 `docs/superpowers/`.
@@ -138,7 +140,7 @@ Each function's docstring lays out the options and the recommended default.
 
 ## Roadmap (see plan.md §9)
 - **Phase 1**: Mode A MVP (this scaffold).
-- **Phase 2** ← here: collaborative coordinate canvas, web (`run_web.py`).
-- Phase 3: Mode B (text → scaffold → canvas).
+- **Phase 2**: collaborative coordinate canvas, web (`run_web.py`).
+- **Phase 3** ← here: Mode B — text → scaffold → canvas (`run_mode_b.py`).
 - Phase 4: interactive AI assist (AniFaceDrawing / Sketch-RNN).
 - Phase 5: deploy — HF Space demo → Django + Celery + Channels.

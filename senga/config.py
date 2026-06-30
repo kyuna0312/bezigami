@@ -49,10 +49,24 @@ class ReplayConfig:
 
 
 @dataclass
+class Text2ImgConfig:
+    """Mode B text -> image generation settings."""
+
+    backend: str = "fallback"                  # "diffusers" | "fallback"
+    model_id: str = "Linaqruf/anything-v3.0"   # SD 1.5 anime, diffusers format; overridable
+    negative_prompt: str = ("lowres, worst quality, low quality, bad anatomy, "
+                            "bad hands, text, error, signature, watermark")
+    steps: int = 28
+    guidance: float = 7.0
+    seed: int = 0
+
+
+@dataclass
 class PipelineConfig:
     strokes: StrokeConfig = field(default_factory=StrokeConfig)
     optim: OptimConfig = field(default_factory=OptimConfig)
     replay: ReplayConfig = field(default_factory=ReplayConfig)
+    text2img: Text2ImgConfig = field(default_factory=Text2ImgConfig)
     # Line extractor backend: "anilines" | "anime2sketch" | "fallback".
     # Neural backends need weights (scripts/fetch_lineart_weights.sh); they fall
     # back to the cv2 edge map automatically if weights are missing.

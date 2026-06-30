@@ -49,6 +49,27 @@ async def draw(
     return {"job_id": job.id}
 
 
+@app.post("/draw_text")
+async def draw_text(
+    prompt: str = Form(...),
+    strokes: int = Form(...),
+    iters: int = Form(...),
+    canvas: int = Form(...),
+    backend: str = Form("anilines"),
+    anilines_mode: str = Form("basic"),
+    t2i_backend: str = Form("fallback"),
+    seed: int = Form(0),
+):
+    params = {"strokes": strokes, "iters": iters, "canvas": canvas,
+              "backend": backend, "anilines_mode": anilines_mode,
+              "t2i_backend": t2i_backend, "seed": seed}
+    try:
+        job = manager.start_text(prompt, params)
+    except BusyError:
+        raise HTTPException(status_code=503, detail="a drawing job is already running")
+    return {"job_id": job.id}
+
+
 @app.websocket("/ws/{job_id}")
 async def ws(websocket: WebSocket, job_id: str):
     await websocket.accept()
