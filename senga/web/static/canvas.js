@@ -70,12 +70,18 @@ $("draw").onclick = async () => {
   const r = await fetch("/draw", { method: "POST", body: fd });
   if (!r.ok) { $("status").textContent = "error: " + (await r.text()); return; }
   const { job_id } = await r.json();
+  subscribe(job_id);
+};
 
+// --- server: subscribe to a job's stream (shared by Draw + Generate) -----
+function subscribe(job_id) {
   const proto = location.protocol === "https:" ? "wss" : "ws";
   const ws = new WebSocket(`${proto}://${location.host}/ws/${job_id}`);
   ws.onmessage = (ev) => {
     const m = JSON.parse(ev.data);
-    if (m.type === "progress") {
+    if (m.type === "status") {
+      $("status").textContent = m.stage === "generating" ? "generating image…" : m.stage;
+    } else if (m.type === "progress") {
       $("status").textContent = `optimizing… step ${m.step} loss ${m.loss.toFixed(4)}`;
     } else if (m.type === "strokes") {
       setCanvasSize(m.canvas);
@@ -88,6 +94,27 @@ $("draw").onclick = async () => {
       $("status").textContent = "error: " + m.message;
     }
   };
+}
+
+// --- server: generate from a text prompt (Mode B) ------------------------
+$("generate").onclick = async () => {
+  const prompt = $("prompt").value.trim();
+  if (!prompt) { alert("type a prompt first"); return; }
+  const fd = new FormData();
+  fd.append("prompt", prompt);
+  fd.append("strokes", $("strokes").value);
+  fd.append("iters", $("iters").value);
+  fd.append("canvas", $("canvas-size").value);
+  fd.append("backend", $("backend").value);
+  fd.append("anilines_mode", "basic");
+  fd.append("t2i_backend", $("t2i-backend").value);
+  fd.append("seed", "0");
+
+  $("status").textContent = "starting…";
+  const r = await fetch("/draw_text", { method: "POST", body: fd });
+  if (!r.ok) { $("status").textContent = "error: " + (await r.text()); return; }
+  const { job_id } = await r.json();
+  subscribe(job_id);
 };
 
 // --- replay --------------------------------------------------------------
