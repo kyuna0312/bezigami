@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Senga — collaborative canvas</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <strong>Senga</strong> — AI draws, you finish.
+  </header>
+  <main>
+    <section id="controls">
+      <label>Image <input type="file" id="image" accept="image/*"></label>
+      <label>Strokes <input type="number" id="strokes" value="200" min="10" max="3000"></label>
+      <label>Iters <input type="number" id="iters" value="200" min="10" max="3000"></label>
+      <label>Canvas <input type="number" id="canvas-size" value="512" min="128" max="1024" step="64"></label>
+      <label>Backend
+        <select id="backend">
+          <option value="anilines">anilines</option>
+          <option value="anime2sketch">anime2sketch</option>
+          <option value="fallback">fallback</option>
+        </select>
+      </label>
+      <button id="draw">Draw</button>
+      <span id="status">idle</span>
+    </section>
+
+    <section id="stage">
+      <canvas id="canvas" width="512" height="512"></canvas>
+    </section>
+
+    <section id="tools">
+      <label><input type="radio" name="tool" value="pen" checked> Pen</label>
+      <label><input type="radio" name="tool" value="erase"> Erase</label>
+      <label>Color <input type="color" id="color" value="#000000"></label>
+      <label>Width <input type="range" id="width" min="1" max="8" value="2"></label>
+      <button id="undo">Undo (human)</button>
+      <input type="range" id="scrub" min="0" max="0" value="0" title="replay scrub">
+      <button id="play">Play</button>
+      <button id="export-svg">Export SVG</button>
+      <button id="export-png">Export PNG</button>
+    </section>
+  </main>
+  <script src="canvas.js"></script>
+</body>
+</html>

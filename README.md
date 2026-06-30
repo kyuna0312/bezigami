@@ -102,6 +102,21 @@ python run_mode_a.py path/to/anime.png --out outputs/draw.mp4
 #          --backend anilines|anime2sketch|fallback  --anilines-mode basic|detail
 ```
 
+## Phase 2 — collaborative canvas (web)
+
+AI draws, you finish. A FastAPI app runs Mode A in the background and streams the
+ordered strokes to a browser canvas; you then draw/erase strokes on the same
+surface and export SVG/PNG.
+
+```bash
+python run_web.py            # http://127.0.0.1:8000
+```
+
+Pick an image, choose a backend (`fallback` needs no weights), click **Draw**,
+watch the strokes replay, then add your own. AI strokes and human strokes share
+one representation (`senga/strokeset_io.py`). Design + plan live under
+`docs/superpowers/`.
+
 ---
 
 ## Your turn
@@ -122,8 +137,8 @@ Each function's docstring lays out the options and the recommended default.
 ---
 
 ## Roadmap (see plan.md §9)
-- **Phase 1** ← here: Mode A MVP (this scaffold).
-- Phase 2: interactive coordinate canvas (human + AI strokes).
+- **Phase 1**: Mode A MVP (this scaffold).
+- **Phase 2** ← here: collaborative coordinate canvas, web (`run_web.py`).
 - Phase 3: Mode B (text → scaffold → canvas).
 - Phase 4: interactive AI assist (AniFaceDrawing / Sketch-RNN).
 - Phase 5: deploy — HF Space demo → Django + Celery + Channels.
