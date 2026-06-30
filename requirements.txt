@@ -36,3 +36,11 @@ pyyaml
 
 # 7. Line-art backend weight fetch (scripts/fetch_lineart_weights.sh)
 gdown
+
+# 8. Phase 2 — collaborative canvas web app
+fastapi
+uvicorn[standard]
+python-multipart
+# dev/test
+pytest
+httpx
