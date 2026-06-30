@@ -7,8 +7,10 @@ Per plan.md (§7), free options:
 - **Kaggle** — ~30 GPU hrs/week, P100/T4 (16GB).
 - **Colab** — T4 free tier.
 
-Planned notebooks:
-- `01_mode_a_diffvg.ipynb` — run the Mode A pipeline at higher stroke counts / resolution.
+Notebooks:
+- `01_mode_a_diffvg.ipynb` ✅ — build GPU diffvg, fetch weights, run Mode A at
+  high stroke counts (1500+), watch the draw inline. Clones the repo and reuses
+  `scripts/build_diffvg.sh` + `scripts/fetch_lineart_weights.sh`.
 - `02_lineart_backends.ipynb` — compare Anime2Sketch vs AniLines extraction.
 - `03_mode_b_scaffold.ipynb` — (Phase 3) text → anime diffusion → line → diffvg.
 
