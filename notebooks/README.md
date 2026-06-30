@@ -12,6 +12,7 @@ Notebooks:
   high stroke counts (1500+), watch the draw inline. Clones the repo and reuses
   `scripts/build_diffvg.sh` + `scripts/fetch_lineart_weights.sh`.
 - `02_lineart_backends.ipynb` — compare Anime2Sketch vs AniLines extraction.
-- `03_mode_b_scaffold.ipynb` — (Phase 3) text → anime diffusion → line → diffvg.
+- `03_mode_b.ipynb` ✅ — (Phase 3) text → anime diffusion (diffusers SD 1.5) →
+  line → diffvg → replay. Reuses `run_mode_b.py`; first run downloads the model.
 
 Keep notebooks thin: import from the `senga` package, don't fork logic into cells.

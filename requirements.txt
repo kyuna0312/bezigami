@@ -44,3 +44,9 @@ python-multipart
 # dev/test
 pytest
 httpx
+
+# 9. Phase 3 — Mode B text->image (diffusers backend; GPU. fallback needs none)
+diffusers
+transformers
+accelerate
+safetensors
