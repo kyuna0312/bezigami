@@ -7,6 +7,7 @@ browser.
 
 from __future__ import annotations
 
+import copy
 import queue
 import threading
 import uuid
@@ -41,9 +42,9 @@ def _run(job: Job, image_path: str, params: dict) -> None:
             image_path, size=params["canvas"], backend=params["backend"],
             device=_device(), anilines_mode=params["anilines_mode"],
         )
-        scfg = DEFAULT.strokes
+        scfg = copy.copy(DEFAULT.strokes)
         scfg.num_strokes = params["strokes"]
-        ocfg = DEFAULT.optim
+        ocfg = copy.copy(DEFAULT.optim)
         ocfg.iterations = params["iters"]
         ocfg.canvas_size = params["canvas"]
         ocfg.device = _device()
