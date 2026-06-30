@@ -8,6 +8,7 @@ browser.
 from __future__ import annotations
 
 import copy
+import os
 import queue
 import threading
 import uuid
@@ -59,6 +60,10 @@ def _run(job: Job, image_path: str, params: dict) -> None:
     finally:
         job.done = True
         job.queue.put(None)  # sentinel
+        try:  # the upload is a one-shot temp file the job now owns; drop it
+            os.unlink(image_path)
+        except OSError:
+            pass
 
 
 class JobManager:

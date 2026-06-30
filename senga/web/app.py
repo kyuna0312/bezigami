@@ -8,6 +8,7 @@ Static front-end mounted at /.
 from __future__ import annotations
 
 import asyncio
+import os
 import tempfile
 from pathlib import Path
 
@@ -42,6 +43,7 @@ async def draw(
     try:
         job = manager.start(tmp.name, params)
     except BusyError:
+        os.unlink(tmp.name)  # job never started — drop the upload now
         raise HTTPException(status_code=503, detail="a drawing job is already running")
     return {"job_id": job.id}
 
@@ -54,7 +56,7 @@ async def ws(websocket: WebSocket, job_id: str):
         await websocket.send_json({"type": "error", "message": "unknown job"})
         await websocket.close()
         return
-    loop = asyncio.get_event_loop()
+    loop = asyncio.get_running_loop()
     while True:
         msg = await loop.run_in_executor(None, job.queue.get)
         if msg is None:  # sentinel
