@@ -32,6 +32,8 @@ def _patch_fast(monkeypatch):
         return _SS()
 
     monkeypatch.setattr(jobs_mod, "optimize_strokes", fake_optimize)
+    monkeypatch.setattr(jobs_mod, "generate",
+                        lambda *a, **k: np.ones((16, 16, 3), dtype="float32"))
 
 
 def test_draw_then_ws_streams_strokes(monkeypatch):
@@ -89,3 +91,25 @@ def test_draw_rejects_non_image(monkeypatch):
                     data={"strokes": 1, "iters": 1, "canvas": 16,
                           "backend": "fallback", "anilines_mode": "basic"})
     assert r.status_code == 400
+
+
+def test_draw_text_streams_status_then_strokes(monkeypatch):
+    _patch_fast(monkeypatch)
+    from senga.web.app import app
+    client = TestClient(app)
+
+    r = client.post("/draw_text",
+                    data={"prompt": "a girl, line art", "strokes": 1, "iters": 1,
+                          "canvas": 16, "backend": "fallback", "anilines_mode": "basic",
+                          "t2i_backend": "fallback", "seed": 0})
+    assert r.status_code == 200
+    job_id = r.json()["job_id"]
+
+    types = []
+    with client.websocket_connect(f"/ws/{job_id}") as ws:
+        while True:
+            msg = ws.receive_json()
+            types.append(msg["type"])
+            if msg["type"] in ("strokes", "error"):
+                break
+    assert "status" in types and "progress" in types and "strokes" in types
