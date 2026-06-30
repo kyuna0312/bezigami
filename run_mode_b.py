@@ -52,25 +52,27 @@ def main() -> None:
     Image.fromarray((np.clip(img, 0, 1) * 255).astype("uint8")).save(tmp.name)
     tmp.close()
 
-    print(f"[2/4] extracting line art ({args.line_backend}) ...")
-    target = extract_lineart(tmp.name, size=args.canvas, backend=args.line_backend,
-                             device=device, anilines_mode=args.anilines_mode)
+    try:
+        print(f"[2/4] extracting line art ({args.line_backend}) ...")
+        target = extract_lineart(tmp.name, size=args.canvas, backend=args.line_backend,
+                                 device=device, anilines_mode=args.anilines_mode)
 
-    print(f"[3/4] optimizing {args.strokes} strokes for {args.iters} iters ...")
+        print(f"[3/4] optimizing {args.strokes} strokes for {args.iters} iters ...")
 
-    def progress(step: int, loss: float) -> None:
-        if step % 50 == 0:
-            print(f"    step {step:4d}  loss {loss:.5f}")
+        def progress(step: int, loss: float) -> None:
+            if step % 50 == 0:
+                print(f"    step {step:4d}  loss {loss:.5f}")
 
-    cfg = DEFAULT
-    cfg.strokes.num_strokes = args.strokes
-    cfg.optim.iterations = args.iters
-    cfg.optim.canvas_size = args.canvas
-    strokeset = optimize_strokes(target, cfg.strokes, cfg.optim, on_step=progress)
+        cfg = DEFAULT
+        cfg.strokes.num_strokes = args.strokes
+        cfg.optim.iterations = args.iters
+        cfg.optim.canvas_size = args.canvas
+        strokeset = optimize_strokes(target, cfg.strokes, cfg.optim, on_step=progress)
 
-    print(f"[4/4] rendering replay -> {args.out} ...")
-    out = render_replay(strokeset, args.out, cfg.replay)
-    Path(tmp.name).unlink(missing_ok=True)
+        print(f"[4/4] rendering replay -> {args.out} ...")
+        out = render_replay(strokeset, args.out, cfg.replay)
+    finally:  # the generated image is a one-shot temp — never orphan it
+        Path(tmp.name).unlink(missing_ok=True)
     print(f"done: {Path(out).resolve()}")
 
 
