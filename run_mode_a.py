@@ -31,15 +31,23 @@ def main() -> None:
     ap.add_argument("--canvas", type=int, default=DEFAULT.optim.canvas_size)
     ap.add_argument("--backend", type=str, default=DEFAULT.line_backend,
                     choices=["anime2sketch", "anilines", "fallback"])
+    ap.add_argument("--anilines-mode", type=str, default=DEFAULT.anilines_mode,
+                    choices=["basic", "detail"], help="AniLines variant (backend=anilines)")
     args = ap.parse_args()
 
     cfg = DEFAULT
     cfg.strokes.num_strokes = args.strokes
     cfg.optim.iterations = args.iters
     cfg.optim.canvas_size = args.canvas
+    cfg.line_backend = args.backend
+
+    # diffvg runs CPU when CUDA is absent; extract on the same device.
+    import torch
+    device = "cuda" if (cfg.optim.device == "cuda" and torch.cuda.is_available()) else "cpu"
 
     print(f"[1/3] extracting line art ({args.backend}) from {args.image} ...")
-    target = extract_lineart(args.image, size=args.canvas, backend=args.backend)
+    target = extract_lineart(args.image, size=args.canvas, backend=args.backend,
+                             device=device, anilines_mode=args.anilines_mode)
 
     print(f"[2/3] optimizing {args.strokes} strokes for {args.iters} iters ...")
 

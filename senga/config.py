@@ -53,8 +53,12 @@ class PipelineConfig:
     strokes: StrokeConfig = field(default_factory=StrokeConfig)
     optim: OptimConfig = field(default_factory=OptimConfig)
     replay: ReplayConfig = field(default_factory=ReplayConfig)
-    # Line extractor backend: "anime2sketch" | "anilines"
-    line_backend: str = "anime2sketch"
+    # Line extractor backend: "anilines" | "anime2sketch" | "fallback".
+    # Neural backends need weights (scripts/fetch_lineart_weights.sh); they fall
+    # back to the cv2 edge map automatically if weights are missing.
+    line_backend: str = "anilines"
+    # AniLines variant when line_backend == "anilines": "basic" (3ch) | "detail" (2ch).
+    anilines_mode: str = "basic"
 
 
 DEFAULT = PipelineConfig()

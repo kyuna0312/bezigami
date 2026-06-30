@@ -70,13 +70,27 @@ pip install -r requirements.txt
 > diffvg runs **CPU-only** (slower) when CUDA isn't available — the pipeline
 > falls back automatically. The cloned `diffvg/` tree is git-ignored.
 
-### Line-art weights (optional, better quality)
-The extractor ships with a **no-weights cv2 fallback** so the pipeline runs
-immediately. For real anime line art, clone a backend into `weights/`:
-- [Anime2Sketch](https://github.com/Mukosame/Anime2Sketch) (MIT, easy)
-- [AniLines](https://github.com/zhenglinpan/AniLines-Anime-Lineart-Extractor) (anime-specific)
+### Line-art backends
+Three are wired in `senga/lineart/`, chosen with `--backend`:
 
-then wire it into `senga/lineart/extract.py` (marked `TODO(weights)`).
+| backend | what | weights |
+|---|---|---|
+| `anilines` (default) | [AniLines](https://github.com/zhenglinpan/AniLines-Anime-Lineart-Extractor) anime-specialised U-Net. `--anilines-mode basic\|detail`. | `basic.pth` / `detail.pth` |
+| `anime2sketch` | [Anime2Sketch](https://github.com/Mukosame/Anime2Sketch) pix2pix U-Net (MIT). | `netG.pth` |
+| `fallback` | cv2 morphological-gradient edge map. | none — always works |
+
+The two neural backends' architectures are **vendored** into `senga/lineart/`
+(`anilines.py`, `anime2sketch.py`) so we load only the pretrained `.pth`, no
+repo imports. Fetch the weights (Google Drive, via `gdown`):
+
+```bash
+./scripts/fetch_lineart_weights.sh            # all backends
+./scripts/fetch_lineart_weights.sh anilines   # just AniLines
+```
+
+If a backend's weights are missing or the model errors, `extract_lineart` logs a
+warning and **degrades to the cv2 fallback** so the pipeline never hard-fails.
+The `weights/` tree (repos + `.pth`) is git-ignored.
 
 ---
 
@@ -84,7 +98,8 @@ then wire it into `senga/lineart/extract.py` (marked `TODO(weights)`).
 
 ```bash
 python run_mode_a.py path/to/anime.png --out outputs/draw.mp4
-# options: --strokes 256  --iters 500  --canvas 512  --backend fallback
+# options: --strokes 256  --iters 500  --canvas 512
+#          --backend anilines|anime2sketch|fallback  --anilines-mode basic|detail
 ```
 
 ---

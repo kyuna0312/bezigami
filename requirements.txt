@@ -33,3 +33,6 @@ imageio-ffmpeg   # for mp4 replay export
 # 6. Progress / config
 tqdm
 pyyaml
+
+# 7. Line-art backend weight fetch (scripts/fetch_lineart_weights.sh)
+gdown
