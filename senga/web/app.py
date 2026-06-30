@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import os
+import queue
 import tempfile
 from pathlib import Path
 
@@ -58,7 +59,15 @@ async def ws(websocket: WebSocket, job_id: str):
         return
     loop = asyncio.get_running_loop()
     while True:
-        msg = await loop.run_in_executor(None, job.queue.get)
+        # Poll with a timeout so a reconnect to an already-drained job (its
+        # sentinel consumed by the first reader) closes instead of blocking
+        # the executor thread forever.
+        try:
+            msg = await loop.run_in_executor(None, job.queue.get, True, 1.0)
+        except queue.Empty:
+            if job.done:
+                break
+            continue
         if msg is None:  # sentinel
             break
         await websocket.send_json(msg)

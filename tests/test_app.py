@@ -1,7 +1,9 @@
 import io
 import numpy as np
+import pytest
 from PIL import Image
 from fastapi.testclient import TestClient
+from starlette.websockets import WebSocketDisconnect
 
 from senga.web import jobs as jobs_mod
 
@@ -52,6 +54,30 @@ def test_draw_then_ws_streams_strokes(monkeypatch):
             if msg["type"] in ("strokes", "error"):
                 break
     assert "progress" in types and "strokes" in types
+
+
+def test_ws_reconnect_to_drained_job_closes(monkeypatch):
+    # A second WS connection to a finished job (sentinel already consumed by the
+    # first reader) must close promptly, not block forever on queue.get.
+    _patch_fast(monkeypatch)
+    from senga.web.app import app
+    client = TestClient(app)
+
+    r = client.post("/draw",
+                    files={"image": ("a.png", _png_bytes(), "image/png")},
+                    data={"strokes": 1, "iters": 1, "canvas": 16,
+                          "backend": "fallback", "anilines_mode": "basic"})
+    job_id = r.json()["job_id"]
+
+    # first consumer drains to the terminal message
+    with client.websocket_connect(f"/ws/{job_id}") as ws:
+        while ws.receive_json()["type"] not in ("strokes", "error"):
+            pass
+
+    # second consumer: job is done + queue drained -> must close, not hang
+    with client.websocket_connect(f"/ws/{job_id}") as ws:
+        with pytest.raises(WebSocketDisconnect):
+            ws.receive_json()
 
 
 def test_draw_rejects_non_image(monkeypatch):
